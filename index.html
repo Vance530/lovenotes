@@ -29,6 +29,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 .top{max-width:1000px;margin:0 auto;text-align:center}
 .top h1{font:700 clamp(34px,6vw,52px)/1.05 Lora,Georgia,serif;font-style:italic;margin:0 0 6px;text-wrap:balance}
 .top p{margin:0;color:var(--muted)}
+.top .since{font:italic 600 20px/1.3 Lora,Georgia,serif;color:var(--env);margin:2px 0 6px}
 .demo{display:inline-block;margin-top:10px;font-size:13px;padding:3px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
 </style>
 <header class="band top" style="padding-bottom:0">
@@ -119,6 +120,8 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px soli
 <script>
 {
 const T={rose:{n:'Rose',env:'#c2405c',env2:'#a8324c',env3:'#d9607a',seal:'#8e1f3a'},
+gold:{n:'Gold',env:'#c9a24a',env2:'#a9832f',env3:'#dcbb6c',seal:'#7a1f33'},
+sage:{n:'Sage',env:'#8fae94',env2:'#6f9076',env3:'#a9c5ad',seal:'#4c6b52'},
 lavender:{n:'Lavender',env:'#8a6cc4',env2:'#7055aa',env3:'#a58ad8',seal:'#4e3486'},
 blush:{n:'Blush',env:'#e8899b',env2:'#d36f84',env3:'#f2a9b7',seal:'#b23b58'},
 midnight:{n:'Midnight',env:'#2f3f6e',env2:'#232f55',env3:'#46598f',seal:'#b8902e'}};
@@ -130,8 +133,9 @@ function decode(h){try{const b=h.replace(/-/g,'+').replace(/_/g,'/');const bin=a
 const data=decode(location.hash.slice(1))||SAMPLE;
 const clip=(x,n)=>String(x||'').slice(0,n);
 document.getElementById('fTo').value=clip(data.t,60);document.getElementById('fMsg').value=clip(data.m,500);document.getElementById('fFrom').value=clip(data.f,60);
-theme=['rose','lavender','blush','midnight'].includes(data.c)?data.c:'rose';
-if(data.t){document.getElementById('hTitle').textContent='A letter for '+clip(data.t,60).replace(/^(my |dear |dearest |to )+/i,'').replace(/[,!.]+$/,'');}
+theme=['rose','lavender','blush','midnight','gold','sage'].includes(data.c)?data.c:'rose';
+if(data.y){const sub=document.createElement('p');sub.className='since';sub.textContent=clip(data.y,40)+' \u2665';document.getElementById('hHint').before(sub);}
+if(data.t){let nm=clip(data.t,60).replace(/^(my |dear |dearest |to )+/i,'').replace(/[,!.]+$/,'').trim();if(!nm||/^(love|my love|darling|sweetheart|sweetie|babe|baby|honey|hun|dear|beloved|valentine|husband|wife|boyfriend|girlfriend|handsome|beautiful|gorgeous)$/i.test(nm))nm='you';document.getElementById('hTitle').textContent='A letter for '+nm;}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 ''||Object.entries(T).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===theme}"><span class="sw" style="background:${v.env}"></span>${v.n}</button>`).join('');
