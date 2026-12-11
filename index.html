@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A love letter for you</title>
+<meta name="claude:search" content="An animated digital love letter. Tap the envelope to watch the wax seal pop, the flap open and the letter slide out while the words write themselves and hearts float up. It looks like a rose-colored envelope and a handwritten note, like an e-card or digital valentine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,500;1,600;1,700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, sweet, a little playful
+   IDEA: a real envelope you open by tapping the wax seal
+   PICTURE: the envelope + letter, large, centered
+   COLOUR and TYPE: blush ground, rose envelope, white paper; Lora italic letter, Nunito UI
+   LAYOUT: preview stage first, maker form beneath */
+:root{color-scheme:light dark;--bg:light-dark(#fbe3e8,#2a1420);--ink:light-dark(#3b1d27,#fbe3e8);--muted:light-dark(#8a5a68,#d6a9b6);
+--env:#c2405c;--env2:#a8324c;--env3:#d9607a;--seal:#8e1f3a;--paper:#ffffff;--card:light-dark(#fff,#3a1d2b);--line:light-dark(#efc3cd,#5a2f40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1000px;margin:0 auto;text-align:center}
+.top h1{font:700 clamp(34px,6vw,52px)/1.05 Lora,Georgia,serif;font-style:italic;margin:0 0 6px;text-wrap:balance}
+.top p{margin:0;color:var(--muted)}
+.demo{display:inline-block;margin-top:10px;font-size:13px;padding:3px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+</style>
+<header class="band top" style="padding-bottom:0">
+  <h1 id="hTitle">A letter for you</h1>
+  <p id="hHint">Tap the wax seal to open it.</p>
+</header>
+
+<style>
+.stage{position:relative;max-width:560px;height:clamp(440px,100vw,580px);margin:0 auto;perspective:1400px}
+.env{position:absolute;left:50%;bottom:24px;width:min(88vw,460px);aspect-ratio:1.45;transform:translateX(-50%);cursor:pointer}
+.back{position:absolute;inset:0;background:var(--env2);border-radius:14px;box-shadow:0 24px 40px -18px rgba(90,20,40,.55)}
+.letter{position:absolute;left:6%;right:6%;top:8%;height:86%;background:var(--paper);border-radius:10px;padding:22px 22px 18px;
+  box-shadow:0 10px 30px -10px rgba(60,10,30,.35);transition:transform 1.1s cubic-bezier(.2,.8,.2,1),height .9s ease .9s;z-index:2;overflow:hidden;color:#3b1d27}
+.letter::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 33px,#f3d5dc 33px 34px);opacity:.7;pointer-events:none}
+.pocket{position:absolute;inset:0;z-index:3;pointer-events:none}
+.pocket svg{width:100%;height:100%;display:block}
+.flap{position:absolute;left:0;right:0;top:0;height:62%;transform-origin:top center;transition:transform .8s cubic-bezier(.4,0,.2,1);z-index:4}
+.flap svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 4px rgba(80,10,30,.25))}
+.seal{position:absolute;left:50%;top:62%;width:76px;height:76px;transform:translate(-50%,-50%);z-index:5;transition:transform .45s ease,opacity .45s ease}
+.seal svg{width:100%;height:100%;display:block}
+.env:not(.open) .seal{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.08)}}
+.env.open .seal{transform:translate(-50%,-50%) scale(1.6);opacity:0}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.out .letter{transform:translateY(-55%)}
+.env:not(.out) .letter>*{opacity:0}
+.env.front .letter{z-index:7;height:auto;min-height:86%}
+@media(max-width:480px){.msg{font-size:19px;line-height:29px}.letter::before{background:repeating-linear-gradient(transparent 0 28px,#f3d5dc 28px 29px)}.to{font-size:23px}.from{font-size:21px}}
+.env.out{cursor:default}
+.to{font:italic 700 26px/1.2 Lora,Georgia,serif;position:relative;margin:0 0 6px}
+.msg{font:italic 500 22px/34px Lora,Georgia,serif;position:relative;white-space:pre-wrap;min-height:68px}
+.msg .caret{display:inline-block;width:2px;height:22px;background:#c2405c;vertical-align:-3px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.from{font:italic 700 24px/1.2 Lora,Georgia,serif;position:relative;text-align:right;margin-top:8px;opacity:0;transition:opacity .8s}
+.from.show{opacity:1}
+.heart{position:absolute;bottom:40%;font-size:20px;color:var(--env3);pointer-events:none;animation:float 3.6s ease-in forwards;z-index:6}
+@keyframes float{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-420px) scale(1.2) rotate(20deg);opacity:0}}
+.again{display:block;margin:4px auto 0;font:800 15px Nunito,sans-serif;color:var(--env);background:none;border:0;padding:12px 18px;min-height:44px;cursor:pointer;visibility:hidden}
+.again.show{visibility:visible}
+.again:focus-visible,.env:focus-visible{outline:3px solid var(--env3);outline-offset:4px;border-radius:14px}
+</style>
+<section class="band" style="padding-top:8px;padding-bottom:0" aria-label="Letter preview">
+  <div class="stage" id="stage">
+    <div class="env" id="env" tabindex="0" role="button" aria-label="Open the envelope">
+      <div class="back"></div>
+      <div class="letter" id="letter">
+        <p class="to" id="vTo"></p>
+        <div class="msg" id="vMsg"></div>
+        <p class="from" id="vFrom"></p>
+      </div>
+      <div class="pocket"><svg viewBox="0 0 145 100" preserveAspectRatio="none">
+        <path d="M0 8 L68 60 Q72.5 63 77 60 L145 8 L145 92 Q145 100 137 100 L8 100 Q0 100 0 92 Z" fill="var(--env)"/>
+        <path d="M0 100 L60 52 M145 100 L85 52" stroke="var(--env2)" stroke-width=".7" fill="none"/>
+      </svg></div>
+      <div class="flap"><svg viewBox="0 0 145 62" preserveAspectRatio="none">
+        <path d="M0 6 Q0 0 8 0 L137 0 Q145 0 145 6 L77 58 Q72.5 62 68 58 Z" fill="var(--env3)"/>
+      </svg></div>
+      <div class="seal"><svg viewBox="0 0 76 76">
+        <circle cx="38" cy="38" r="34" fill="var(--seal)"/>
+        <circle cx="38" cy="38" r="27" fill="none" stroke="#c45a74" stroke-width="2" stroke-dasharray="3 4"/>
+        <path d="M38 52 C22 42 24 28 32 27 C35 27 37 29 38 31 C39 29 41 27 44 27 C52 28 54 42 38 52 Z" fill="#e88aa0"/>
+      </svg></div>
+    </div>
+  </div>
+  <button class="again" id="again" type="button">Open it again</button>
+</section>
+
+<style>
+.maker{max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px)}
+.maker h2{font:italic 700 30px/1.1 Lora,Georgia,serif;margin:0 0 4px}
+.maker .sub{margin:0 0 18px;color:var(--muted);font-size:15px}
+label{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+input,textarea{width:100%;font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+textarea{min-height:130px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--env3);outline-offset:2px}
+.count{font-size:13px;color:var(--muted);text-align:right;margin-top:4px}
+.themes{display:flex;flex-wrap:wrap;gap:10px}
+.themes button{display:flex;align-items:center;gap:8px;font:700 15px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:99px;padding:8px 16px 8px 8px;min-height:44px;cursor:pointer}
+.themes button[aria-pressed=true]{border-color:var(--env);box-shadow:0 0 0 2px var(--env) inset}
+.sw{width:26px;height:26px;border-radius:50%}
+.go{margin-top:22px;width:100%;font:800 17px Nunito,sans-serif;color:#fff;background:var(--env);border:0;border-radius:14px;padding:14px;min-height:52px;cursor:pointer}
+.go:hover{background:var(--env2)}
+</style>
+<style>.credit{text-align:center;font-size:13px;color:var(--muted);padding:8px 16px 28px}.credit a{color:inherit}</style>
+<p class="credit">Made with love using a <a href="https://www.etsy.com/shop/VancePrintables">Vance Printables</a> digital love letter</p>
+<form id="maker" hidden><input id="fTo"><textarea id="fMsg"></textarea><div id="count"></div><input id="fFrom"><div id="themes"></div></form>
+
+<script>
+{
+const T={rose:{n:'Rose',env:'#c2405c',env2:'#a8324c',env3:'#d9607a',seal:'#8e1f3a'},
+lavender:{n:'Lavender',env:'#8a6cc4',env2:'#7055aa',env3:'#a58ad8',seal:'#4e3486'},
+blush:{n:'Blush',env:'#e8899b',env2:'#d36f84',env3:'#f2a9b7',seal:'#b23b58'},
+midnight:{n:'Midnight',env:'#2f3f6e',env2:'#232f55',env3:'#46598f',seal:'#b8902e'}};
+const $=id=>document.getElementById(id);
+const env=$('env'),letter=$('letter'),stage=$('stage'),again=$('again');
+let theme='rose',timers=[],opened=false;
+const SAMPLE={t:'My dearest Sam,',m:'Every day with you is my favorite day. Thank you for the laughs and for holding my hand. Will you be my Valentine?',f:'Love always, Jamie',c:'rose'};
+function decode(h){try{const b=h.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b+'==='.slice((b.length+3)%4));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));const o=JSON.parse(new TextDecoder().decode(bytes));return o&&typeof o.m==='string'?o:null}catch(e){return null}}
+const data=decode(location.hash.slice(1))||SAMPLE;
+const clip=(x,n)=>String(x||'').slice(0,n);
+document.getElementById('fTo').value=clip(data.t,60);document.getElementById('fMsg').value=clip(data.m,500);document.getElementById('fFrom').value=clip(data.f,60);
+theme=['rose','lavender','blush','midnight'].includes(data.c)?data.c:'rose';
+if(data.t){document.getElementById('hTitle').textContent='A letter for '+clip(data.t,60).replace(/^(my |dear |dearest |to )+/i,'').replace(/[,!.]+$/,'');}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+''||Object.entries(T).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===theme}"><span class="sw" style="background:${v.env}"></span>${v.n}</button>`).join('');
+
+function applyTheme(){const v=T[theme];const r=document.documentElement.style;r.setProperty('--env',v.env);r.setProperty('--env2',v.env2);r.setProperty('--env3',v.env3);r.setProperty('--seal',v.seal);}
+
+
+
+function fitStage(){const need=letter.getBoundingClientRect().bottom-stage.getBoundingClientRect().top+12;if(need>stage.offsetHeight)stage.style.height=need+'px';}
+function reset(){timers.forEach(clearTimeout);timers=[];opened=false;stage.style.height='';letter.style.transform='';
+  env.classList.remove('open','out','front');again.classList.remove('show');
+  $('vTo').textContent=$('fTo').value.trim();$('vMsg').textContent='';$('vFrom').textContent=$('fFrom').value.trim();$('vFrom').classList.remove('show');
+  stage.querySelectorAll('.heart').forEach(h=>h.remove());env.setAttribute('aria-label','Open the envelope');}
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+
+function hearts(n){for(let i=0;i<n;i++)later(()=>{const h=document.createElement('span');h.className='heart';h.textContent='♥';
+  h.style.left=(8+Math.random()*84)+'%';h.style.fontSize=(14+Math.random()*22)+'px';stage.appendChild(h);setTimeout(()=>h.remove(),3800);},i*260);}
+
+function typeOut(text,done){const el=$('vMsg');if(reduce){el.textContent=text;fitStage();done();return;}
+  let i=0;const caret='<span class="caret"></span>';
+  const step=()=>{i++;el.textContent=text.slice(0,i);el.insertAdjacentHTML('beforeend',caret);
+    fitStage();if(i<text.length)later(step,text[i-1]==='.'||text[i-1]===','?220:38);else{el.textContent=text;fitStage();done();}};step();}
+
+function open(){if(opened)return;opened=true;document.getElementById('hHint').textContent='\u2665';env.setAttribute('aria-label','Envelope opened');
+  env.classList.add('open');later(()=>env.classList.add('out'),reduce?0:750);
+  later(()=>{env.classList.add('front');const up=env.offsetTop+letter.offsetTop-10;letter.style.transform=`translateY(${-up}px)`;},reduce?0:1700);
+  later(()=>{typeOut($('fMsg').value.trim(),()=>{$('vFrom').classList.add('show');fitStage();hearts(14);later(()=>again.classList.add('show'),900);});},reduce?0:1900);
+  hearts(6);}
+env.addEventListener('click',open);
+env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+again.addEventListener('click',()=>{reset();later(open,350);});
+
+applyTheme();reset();
+}
+</script>
+</body>
+</html>
