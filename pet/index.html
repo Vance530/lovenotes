@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A letter from your furry friend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,500;1,600;1,700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, funny, in the pet's own words
+   IDEA: an envelope sealed with a paw print; the pet signs it and pops up at the end
+   COLOUR and TYPE: warm oat ground, envelope in the chosen colour, white paper; Lora italic letter, Nunito UI */
+:root{color-scheme:light dark;--bg:light-dark(#f6ecdf,#22190f);--ink:light-dark(#3a2a1c,#f6ecdf);--muted:light-dark(#7d6450,#cdb79f);
+--env:#c9935a;--env2:#b07a42;--env3:#dcae78;--seal:#7a4a22;--card:light-dark(#fffaf3,#33261a);--line:light-dark(#e6d2bb,#4d3a28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1000px;margin:0 auto;text-align:center}
+.top h1{font:700 clamp(34px,6vw,52px)/1.05 Lora,Georgia,serif;font-style:italic;margin:0 0 6px;text-wrap:balance}
+.top p{margin:0;color:var(--muted)}
+.demo{display:inline-block;margin-top:10px;font-size:13px;padding:3px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+</style>
+<header class="band top" style="padding-bottom:0">
+  <h1 id="hTitle">A letter from your furry friend</h1>
+  <p id="hHint">Tap the paw-print seal to open it.</p>
+</header>
+
+<style>
+.stage{position:relative;max-width:560px;height:clamp(460px,100vw,600px);margin:0 auto;perspective:1400px}
+.env{position:absolute;left:50%;bottom:24px;width:min(88vw,460px);aspect-ratio:1.45;transform:translateX(-50%);cursor:pointer}
+.back{position:absolute;inset:0;background:var(--env2);border-radius:14px;box-shadow:0 24px 40px -18px rgba(70,40,10,.55)}
+.letter{position:absolute;left:6%;right:6%;top:8%;height:86%;background:#fff;border-radius:10px;padding:22px 22px 18px;
+  box-shadow:0 10px 30px -10px rgba(60,30,10,.35);transition:transform 1.1s cubic-bezier(.2,.8,.2,1);z-index:2;overflow:hidden;color:#3a2a1c}
+.letter::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 33px,#f1e2cf 33px 34px);opacity:.7;pointer-events:none}
+.pocket,.flap{position:absolute;left:0;right:0;pointer-events:none}
+.pocket{inset:0;z-index:3}.pocket svg,.flap svg{width:100%;height:100%;display:block}
+.flap{top:0;height:62%;transform-origin:top center;transition:transform .8s cubic-bezier(.4,0,.2,1);z-index:4}
+.flap svg{filter:drop-shadow(0 4px 4px rgba(70,40,10,.25))}
+.seal{position:absolute;left:50%;top:62%;width:78px;height:78px;transform:translate(-50%,-50%);z-index:5;transition:transform .45s ease,opacity .45s ease}
+.seal svg{width:100%;height:100%;display:block}
+.env:not(.open) .seal{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.08)}}
+.env.open .seal{transform:translate(-50%,-50%) scale(1.6);opacity:0}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.out .letter{transform:translateY(-55%)}
+.env:not(.out) .letter>*{opacity:0}
+.env.front .letter{z-index:7;height:auto;min-height:86%}
+.env.out{cursor:default}
+.to{font:italic 700 26px/1.2 Lora,Georgia,serif;position:relative;margin:0 0 6px}
+.msg{font:italic 500 22px/34px Lora,Georgia,serif;position:relative;white-space:pre-wrap;min-height:68px}
+.msg .caret{display:inline-block;width:2px;height:22px;background:var(--env2);vertical-align:-3px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.from{position:relative;display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:8px;opacity:0;transition:opacity .8s;font:italic 700 24px/1.2 Lora,Georgia,serif;text-align:right}
+.from svg{width:30px;height:30px;flex:none;fill:var(--env2)}
+.from.show{opacity:1}
+@media(max-width:480px){.msg{font-size:19px;line-height:29px}.letter::before{background:repeating-linear-gradient(transparent 0 28px,#f1e2cf 28px 29px)}.to{font-size:23px}.from{font-size:21px}}
+.print{position:absolute;width:26px;height:26px;fill:var(--env2);opacity:0;pointer-events:none;z-index:8;animation:step 2.2s ease forwards}
+@keyframes step{0%{opacity:0;transform:scale(.4) rotate(var(--r))}12%{opacity:.85;transform:scale(1) rotate(var(--r))}70%{opacity:.85}100%{opacity:0;transform:scale(1) rotate(var(--r))}}
+.pet{position:absolute;right:-6px;bottom:6px;width:clamp(120px,30vw,170px);z-index:9;transform:translateY(40px) scale(.6);opacity:0;transition:transform .7s cubic-bezier(.3,1.6,.5,1),opacity .4s;pointer-events:none}
+.pet.show{transform:none;opacity:1}
+.pet svg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 12px rgba(60,30,10,.3))}
+.wag{transform-box:view-box;transform-origin:138px 182px;animation:wag .35s ease-in-out infinite alternate}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(18deg)}}
+.swish{transform-box:view-box;transform-origin:136px 206px;animation:swish 2.4s ease-in-out infinite}
+@keyframes swish{50%{transform:rotate(-12deg)}}
+.blinker{transform-box:fill-box;transform-origin:center;animation:catblink 4s ease-in-out infinite}
+@keyframes catblink{0%,40%,56%,100%{transform:scaleY(1)}46%,50%{transform:scaleY(.08)}}
+.env.knock .seal,.env.knock.open .seal{animation:none;transition:transform .7s cubic-bezier(.2,.7,.3,1),opacity .7s ease .15s;transform:translate(var(--kx),-170%) rotate(var(--kr));opacity:0}
+.fx{position:absolute;pointer-events:none;z-index:8}.fx svg{display:block;width:100%;height:auto}
+.fall{top:-40px;filter:drop-shadow(0 3px 3px rgba(60,30,10,.25));animation:fall var(--d) linear forwards}
+@keyframes fall{to{transform:translateY(var(--h)) rotate(var(--spin))}}
+.floatup{animation:floatup 3.6s ease-in forwards}
+@keyframes floatup{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-420px) scale(1.15) rotate(15deg);opacity:0}}
+.again{display:block;margin:4px auto 0;font:800 15px Nunito,sans-serif;color:var(--env2);background:none;border:0;padding:12px 18px;min-height:44px;cursor:pointer;visibility:hidden}
+.again.show{visibility:visible}
+.again:focus-visible,.env:focus-visible{outline:3px solid var(--env3);outline-offset:4px;border-radius:14px}
+</style>
+<section class="band" style="padding-top:8px;padding-bottom:0" aria-label="Letter preview">
+  <div class="stage" id="stage">
+    <div class="env" id="env" tabindex="0" role="button" aria-label="Open the envelope">
+      <div class="back"></div>
+      <div class="letter" id="letter">
+        <p class="to" id="vTo"></p>
+        <div class="msg" id="vMsg"></div>
+        <p class="from" id="vFrom"><span id="vSign"></span><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#paw"/></svg></p>
+      </div>
+      <div class="pocket"><svg viewBox="0 0 145 100" preserveAspectRatio="none">
+        <path d="M0 8 L68 60 Q72.5 63 77 60 L145 8 L145 92 Q145 100 137 100 L8 100 Q0 100 0 92 Z" fill="var(--env)"/>
+        <path d="M0 100 L60 52 M145 100 L85 52" stroke="var(--env2)" stroke-width=".7" fill="none"/>
+      </svg></div>
+      <div class="flap"><svg viewBox="0 0 145 62" preserveAspectRatio="none">
+        <path d="M0 6 Q0 0 8 0 L137 0 Q145 0 145 6 L77 58 Q72.5 62 68 58 Z" fill="var(--env3)"/>
+      </svg></div>
+      <div class="seal"><svg viewBox="0 0 78 78">
+        <circle cx="39" cy="39" r="35" fill="var(--seal)"/>
+        <circle cx="39" cy="39" r="28" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="3 4"/>
+        <g transform="translate(19 18) scale(1)" fill="rgba(255,255,255,.85)"><use href="#paw"/></g>
+      </svg></div>
+    </div>
+    <div class="pet" id="pet" aria-hidden="true"></div>
+  </div>
+  <button class="again" id="again" type="button">Play it again</button>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <g id="paw"><ellipse cx="20" cy="27" rx="10" ry="8.5"/><ellipse cx="8" cy="15" rx="4.2" ry="5.4" transform="rotate(-20 8 15)"/><ellipse cx="16" cy="9" rx="4.2" ry="5.6"/><ellipse cx="24.5" cy="9" rx="4.2" ry="5.6"/><ellipse cx="32" cy="15" rx="4.2" ry="5.4" transform="rotate(20 32 15)"/></g>
+  </defs></svg>
+</section>
+
+<style>.credit{text-align:center;font-size:13px;color:var(--muted);padding:8px 16px 28px}.credit a{color:inherit}</style>
+<p class="credit">Made with love using a <a href="https://www.etsy.com/shop/VancePrintables">Vance Printables</a> pet letter</p>
+<form id="maker" hidden><input id="fTo"><textarea id="fMsg"></textarea><span id="count"></span><button type="button" id="idea"></button><input id="fSign"><div id="occs"></div><div id="pets"></div><div id="coats"></div><div id="pats"></div><div id="eyes"></div><div id="marks"></div><div id="accs"></div><div id="accc"></div><div id="envs"></div><div id="opens"></div><div id="mini"></div></form>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ENV={biscuit:{n:'Biscuit',env:'#c9935a',env2:'#a8733c',env3:'#dcae78',seal:'#6e4220'},
+sky:{n:'Sky',env:'#5b8fc9',env2:'#3f6fa8',env3:'#80aee0',seal:'#2a4a80'},
+sage:{n:'Sage',env:'#7fa07a',env2:'#5d815a',env3:'#9dbb98',seal:'#3a5a37'},
+rose:{n:'Rose',env:'#c9566f',env2:'#a83c56',env3:'#de7a90',seal:'#7e2038'}};
+const COATS={black:{n:'Black',c:'#2e2724',d:'#191311',o:'#0b0807'},white:{n:'White',c:'#f7f2eb',d:'#e3d8ca',o:'#9a8a78'},brown:{n:'Brown',c:'#8f5d3d',d:'#6b4229',o:'#3d2414'},
+golden:{n:'Golden',c:'#e3b562',d:'#c48f3c',o:'#86601f'},ginger:{n:'Ginger',c:'#e58c3d',d:'#c06a22',o:'#874312'},gray:{n:'Gray',c:'#a2a4ab',d:'#7b7d85',o:'#4e5057'},
+cream:{n:'Cream',c:'#f1e0c2',d:'#d9c19b',o:'#8c7450'},chocolate:{n:'Chocolate',c:'#5e3d2b',d:'#43291c',o:'#22140c'}};
+const EYES={brown:{n:'Brown',c:'#7a4a24'},amber:{n:'Amber',c:'#d4902a'},gold:{n:'Gold',c:'#e8b84a'},green:{n:'Green',c:'#8fbf62'},blue:{n:'Blue',c:'#78b4e8'},odd:{n:'One of each',c:'#78b4e8',c2:'#7a4a24'}};
+const ACCS={collar:{n:'Collar'},bandana:{n:'Bandana'},bow:{n:'Bow tie'},none:{n:'None'}};
+const ACOL={env:{n:'Match envelope'},red:{n:'Red',c:'#d94b4b'},blue:{n:'Blue',c:'#3f7fd1'},pink:{n:'Pink',c:'#e57aa6'},green:{n:'Green',c:'#4f9a5c'},purple:{n:'Purple',c:'#8a63c9'},yellow:{n:'Yellow',c:'#f0c040'}};
+const OCCS={everyday:'Just because',birthday:'Birthday',anniversary:'Anniversary',valentine:"Valentine's",christmas:'Christmas',newyear:"New Year's",mothers:"Mother's Day",fathers:"Father's Day"};
+const IDEAS={"everyday": {"dog": [{"m": "I'm sorry about the couch. I'd do it again.\nYou are my favorite human in the whole world, and the best at belly rubs. Please come home soon. The mailman is back.", "s": "Love and wet nose kisses,"}, {"m": "I love you more than squirrels. That's a lot.\nThank you for every walk and every treat.", "s": "Your very good boy,"}, {"m": "Thank you for every walk, every treat and every time you let me on the bed even though you said no.\nYou're my person. Forever.", "s": "All my tail wags,"}], "cat": [{"m": "I have decided you may stay.\nThank you for the warm laps and the 6 a.m. breakfasts. I knocked your pen off the desk on purpose.", "s": "Yours (when I feel like it),"}, {"m": "I love you. Don't tell anyone.\nAlso, the food bowl is half empty.", "s": "Purrs and slow blinks,"}, {"m": "I sat on your keyboard because I missed you.\nYou're my favorite warm spot.", "s": "Head bonks,"}]}, "birthday": {"dog": [{"m": "Happy birthday! I got you a present. It's under the bed, and it used to be your sock.\nI love you more than squirrels. That's a lot.", "s": "Your very good boy,"}, {"m": "Happy birthday to my favorite human! I promise not to eat the cake. I promise to try.\nLet's celebrate with a long walk and extra treats.", "s": "Love and tail wags,"}, {"m": "Another year older and still the best at belly rubs.\nI hope your day is full of zoomies.", "s": "Woofs and kisses,"}], "cat": [{"m": "Happy birthday, human. I left you a present on the doormat. You're welcome.\nI love you. Don't tell anyone.", "s": "Purrs and slow blinks,"}, {"m": "Happy birthday! I will celebrate by sitting in the gift box.\nYou may pet me exactly three times.", "s": "Your royal highness,"}, {"m": "Another year of warm laps and open cans. Excellent work.\nHave the best birthday.", "s": "Head bonks,"}]}, "anniversary": {"dog": [{"m": "Happy anniversary to my two favorite humans!\nThank you for choosing each other, and for choosing me. Let's celebrate with a walk.", "s": "Your furry wedding gift,"}, {"m": "Another year of you two. I approve. Mostly of the treats.\nI'm so happy we're a family.", "s": "Love and wet nose kisses,"}, {"m": "Happy anniversary! You share everything, so please share the steak tonight.", "s": "Your very good boy,"}], "cat": [{"m": "Happy anniversary. I have watched you both closely this year.\nYou may continue.", "s": "Yours (when I feel like it),"}, {"m": "Another year of you two. Fine. I suppose I love you both.\nNow please refill the food bowl to celebrate.", "s": "Purrs,"}, {"m": "Happy anniversary! The best part of your love story is clearly me.", "s": "Head bonks,"}]}, "valentine": {"dog": [{"m": "Will you be my Valentine? I already licked the card.\nYou're my favorite human in the whole world.", "s": "Love and wet nose kisses,"}, {"m": "Roses are red, my ball is blue, please throw it again, I love you!", "s": "Your Valentine,"}, {"m": "I love you more than bacon. That's the most love there is.\nHappy Valentine's Day.", "s": "All my tail wags,"}], "cat": [{"m": "Will you be my Valentine? Say yes. I will knock this off the table if you don't.", "s": "Purrs and slow blinks,"}, {"m": "Roses are red, I nap all day, you open the cans, so here I stay.", "s": "Your Valentine (obviously),"}, {"m": "I love you. I'm only saying it once a year, so read it twice.", "s": "Head bonks,"}]}, "christmas": {"dog": [{"m": "I've been a very good boy this year. Mostly. Please tell Santa.\nMerry Christmas to my favorite human!", "s": "Love and jingle bells,"}, {"m": "Merry Christmas! I promise I didn't eat any cookies. That was the cat.", "s": "Your very good boy,"}, {"m": "The tree is my favorite new toy. Thank you for bringing it inside!\nMerry Christmas.", "s": "Woofs and mistletoe kisses,"}], "cat": [{"m": "Merry Christmas. I have claimed the tree. And the box it came in.", "s": "Purrs and slow blinks,"}, {"m": "Dear human, I was nice this year. The ornaments fell on their own.\nMerry Christmas.", "s": "Yours (when I feel like it),"}, {"m": "Merry Christmas! The best gift is the warm spot by the fire. Thank you for mine.", "s": "Head bonks,"}]}, "newyear": {"dog": [{"m": "Happy New Year! My resolution: more naps, more walks, more you.\nCheers to 2027!", "s": "Your very good boy,"}, {"m": "I barked at the fireworks so they'd know I protect you. You're welcome.\nHappy New Year!", "s": "Love and tail wags,"}, {"m": "New year, same favorite human. Let's make 2027 our best year of fetch yet.", "s": "Woofs and kisses,"}], "cat": [{"m": "Happy New Year. My resolution: more naps. Same as last year.\nCheers to 2027.", "s": "Purrs and slow blinks,"}, {"m": "I slept through midnight. It was perfect. Happy New Year, human.", "s": "Yours (when I feel like it),"}, {"m": "New year, new box to sit in. Happy 2027!", "s": "Head bonks,"}]}, "mothers": {"dog": [{"m": "Happy Mother's Day to the best dog mom ever!\nThank you for every walk, every cuddle and every treat.", "s": "Your furry baby,"}, {"m": "Happy Mother's Day! I'm sorry about the shoes. I love you more than the shoes.", "s": "Love and wet nose kisses,"}, {"m": "Mom, you're my favorite human. Today you get breakfast in bed. I'll help eat it.", "s": "Your very good boy,"}], "cat": [{"m": "Happy Mother's Day to the best cat mom. I let you be my human. That's love.", "s": "Purrs and slow blinks,"}, {"m": "Happy Mother's Day! I brought you a gift. It's on the doormat.", "s": "Your favorite fur baby,"}, {"m": "Mom, thank you for the warm laps and the 6 a.m. breakfasts. I love you.", "s": "Head bonks,"}]}, "fathers": {"dog": [{"m": "Happy Father's Day to the best dog dad ever!\nThank you for every walk and every ball you throw.", "s": "Your best buddy,"}, {"m": "Happy Father's Day! Let's celebrate with a long walk and a nap on your side of the bed.", "s": "Love and tail wags,"}, {"m": "Dad, you're my hero. Also, you drop the best snacks.", "s": "Your very good boy,"}], "cat": [{"m": "Happy Father's Day to the best cat dad. You may have the good chair today. Just today.", "s": "Purrs and slow blinks,"}, {"m": "Happy Father's Day! I will sit on your newspaper to show my love.", "s": "Yours (when I feel like it),"}, {"m": "Dad, thank you for the warm laps and the cans. You're the best.", "s": "Head bonks,"}]}};
+const S={pet:'dog',coat:'golden',chest:true,floppy:true,pattern:'solid',eye:'brown',acc:'collar',accColor:'env',opening:'pet',occ:'everyday',env:'biscuit',idea:0,name:'Biscuit'};
+
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+function petSVG(o,anim){
+  const k=COATS[o.coat],c=k.c,d=k.d,ol=k.o,dark=['black','chocolate'].includes(o.coat),P=o.pattern||'solid',tux=P==='tuxedo'||P==='husky',stripes=P==='tabby';
+  const E=EYES[o.eye]||EYES.brown,eL=E.c,eR=E.c2||E.c,PT=o.coat==='gray'?'#5b5e68':'#4a3326',sia=P==='siamese';
+  const band=o.accColor==='env'?ENV[o.env].env2:ACOL[o.accColor].c;
+  const spot=o.coat==='white'?'#3b2d26':['golden','cream'].includes(o.coat)?'#8f5d3d':'#f7f2eb',patch=dark?'#f7f2eb':['white','golden','cream'].includes(o.coat)?'#8f5d3d':'#3b2d26';
+  const OR='#e58c3d',BK='#2e2724';
+  const lite=tux?'#fbf6ef':o.coat==='white'?'#fffaf4':mix(c,'#ffffff',dark?.28:.55);
+  const chest=(o.chest||tux)&&o.coat!=='white'?'#fbf6ef':lite;
+  const ink='#2a1d14',sw=`stroke="${ol}" stroke-width="3" stroke-linejoin="round"`;
+  const blush=`<ellipse cx="68" cy="106" rx="8" ry="4.5" fill="#f08f97" opacity="${dark?.55:.4}"/><ellipse cx="132" cy="106" rx="8" ry="4.5" fill="#f08f97" opacity="${dark?.55:.4}"/>`;
+  const rim=dark?`stroke="#8a7766" stroke-width="1.6"`:'';
+  const neck=(x1,x2,y,cy,t,bell)=>{const A=o.acc||'collar';if(A==='none')return'';
+    if(A==='collar')return`<path d="M${x1} ${y} Q100 ${cy} ${x2} ${y}" stroke="${ol}" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M${x1} ${y} Q100 ${cy} ${x2} ${y}" stroke="${band}" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="100" cy="${t}" r="7.5" fill="#f2c94c" stroke="#a7801f" stroke-width="2"/>`+(bell?`<path d="M95 ${t+1.5} L105 ${t+1.5}" stroke="#a7801f" stroke-width="1.6"/>`:'');
+    if(A==='bandana')return`<path d="M${x1+4} ${y} Q100 ${cy} ${x2-4} ${y} L100 ${y+46} Z" fill="${band}" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/><circle cx="92" cy="${y+16}" r="2.5" fill="#fff" opacity=".7"/><circle cx="108" cy="${y+16}" r="2.5" fill="#fff" opacity=".7"/><circle cx="100" cy="${y+30}" r="2.5" fill="#fff" opacity=".7"/><circle cx="82" cy="${y+8}" r="2.5" fill="#fff" opacity=".7"/><circle cx="118" cy="${y+8}" r="2.5" fill="#fff" opacity=".7"/>`;
+    return`<path d="M100 ${t-2} L80 ${t-14} Q76 ${t-2} 80 ${t+10} Z" fill="${band}" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/><path d="M100 ${t-2} L120 ${t-14} Q124 ${t-2} 120 ${t+10} Z" fill="${band}" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="${t-2}" r="5.5" fill="${band}" stroke="${ol}" stroke-width="2.5"/>`;};
+  const iris=(cx,cy,rx,ry,col,pr)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${col}" stroke="${ol}" stroke-width="1.8"/><ellipse cx="${cx}" cy="${cy+1}" rx="${pr[0]}" ry="${pr[1]}" fill="#1a120c"/><circle cx="${cx+3.5}" cy="${cy-4}" r="2.7" fill="#fff"/><circle cx="${cx-2.5}" cy="${cy+4.5}" r="1.3" fill="#fff"/>`;
+  let s='';
+  if(o.pet==='dog'){
+    s+=`<g class="${anim?'wag':''}"><path d="M138 182 C168 178 184 152 178 124" stroke="${ol}" stroke-width="17" stroke-linecap="round" fill="none"/><path d="M138 182 C168 178 184 152 178 124" stroke="${c}" stroke-width="11" stroke-linecap="round" fill="none"/></g>`;
+    s+=`<path d="M60 214 C52 186 58 150 78 132 L122 132 C142 150 148 186 140 214 Z" fill="${c}" ${sw}/>`;
+    s+=`<ellipse cx="66" cy="198" rx="19" ry="17" fill="${c}" ${sw}/><ellipse cx="134" cy="198" rx="19" ry="17" fill="${c}" ${sw}/>`;
+    if(P==='spots')s+=`<ellipse cx="64" cy="196" rx="9" ry="7" fill="${spot}"/><ellipse cx="138" cy="202" rx="7" ry="6" fill="${spot}"/><circle cx="72" cy="160" r="5" fill="${spot}"/><circle cx="130" cy="166" r="6" fill="${spot}"/>`;
+    s+=`<path d="M84 136 Q100 128 116 136 Q121 160 112 184 Q100 192 88 184 Q79 160 84 136 Z" fill="${chest}"/>`;
+    s+=`<rect x="78" y="166" width="19" height="46" rx="9.5" fill="${c}" ${sw}/><rect x="103" y="166" width="19" height="46" rx="9.5" fill="${c}" ${sw}/>`;
+    if(P==='spots')s+=`<circle cx="114" cy="186" r="4.5" fill="${spot}"/><circle cx="85" cy="176" r="3.5" fill="${spot}"/>`;
+    s+=`<ellipse cx="87" cy="212" rx="13" ry="8" fill="${lite}" ${sw}/><ellipse cx="113" cy="212" rx="13" ry="8" fill="${lite}" ${sw}/><path d="M83 208 L83 214 M91 208 L91 214 M109 208 L109 214 M117 208 L117 214" stroke="${ol}" stroke-width="2" stroke-linecap="round"/>`;
+    s+=neck(64,136,128,148,146,false);
+    if(!o.floppy)s+=`<path d="M58 74 Q52 32 66 20 Q86 34 94 54 Z" fill="${c}" ${sw}/><path d="M65 63 Q62 40 69 31 Q81 42 86 55 Z" fill="#f2b3b1"/><path d="M142 74 Q148 32 134 20 Q114 34 106 54 Z" fill="${c}" ${sw}/><path d="M135 63 Q138 40 131 31 Q119 42 114 55 Z" fill="#f2b3b1"/>`;
+    s+=`<ellipse cx="100" cy="88" rx="50" ry="45" fill="${c}" ${sw}/>`;
+    if(P==='spots')s+=`<ellipse cx="118" cy="60" rx="8" ry="6" fill="${spot}"/><circle cx="80" cy="64" r="5" fill="${spot}"/><circle cx="104" cy="54" r="3.5" fill="${spot}"/>`;
+    if(P==='husky')s+=`<path d="M56 98 C56 78 70 80 79 94 L100 78 L121 94 C130 80 144 78 144 98 C144 124 124 133 100 133 C76 133 56 124 56 98 Z" fill="#fbf6ef"/><ellipse cx="80" cy="69" rx="6" ry="4" fill="#fbf6ef"/><ellipse cx="120" cy="69" rx="6" ry="4" fill="#fbf6ef"/>`;
+    if(P==='eyepatch')s+=`<path d="M64 80 C62 66 76 60 88 66 C96 72 96 92 88 100 C78 106 66 96 64 80 Z" fill="${patch}"/>`;
+    if(o.floppy)s+=`<path d="M64 56 C40 58 32 98 42 122 C50 136 66 128 69 110 C72 92 74 68 64 56 Z" fill="${d}" ${sw}/><path d="M136 56 C160 58 168 98 158 122 C150 136 134 128 131 110 C128 92 126 68 136 56 Z" fill="${d}" ${sw}/>`;
+    s+=`<path d="M74 110 C74 94 88 92 100 92 C112 92 126 94 126 110 C126 124 114 130 100 130 C86 130 74 124 74 110 Z" fill="${lite}"/>`;
+    s+=blush;
+    s+=iris(79,84,7.5,9,eL,[4.8,6])+iris(121,84,7.5,9,eR,[4.8,6]);
+    s+=`<path d="M117 118 Q100 136 83 118" fill="#3a2018" opacity=".001"/><path d="M95 117 Q100 129 105 117 Z" fill="#e8707e" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    s+=`<path d="M100 108 L100 114 M91 114 Q95.5 119 100 114 Q104.5 119 109 114" stroke="${ink}" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s+=`<path d="M90 98 Q100 93 110 98 Q109 106 100 109 Q91 106 90 98 Z" fill="${ink}"/><ellipse cx="96.5" cy="98.5" rx="3" ry="1.6" fill="#fff" opacity=".55"/>`;
+  }else{
+    s+=`<g class="${anim?'swish':''}"><path d="M136 206 C176 206 188 170 172 142 C166 132 156 134 158 142" stroke="${ol}" stroke-width="17" stroke-linecap="round" fill="none"/><path d="M136 206 C176 206 188 170 172 142 C166 132 156 134 158 142" stroke="${sia?PT:c}" stroke-width="11" stroke-linecap="round" fill="none"/>${P==='calico'?`<path d="M176 156 C172 140 164 134 158 142" stroke="${OR}" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M150 206 C164 204 174 196 180 184" stroke="${BK}" stroke-width="11" stroke-linecap="round" fill="none"/>`:''}${stripes?`<path d="M172 164 L182 162 M168 186 L178 190 M156 200 L160 210" stroke="${d}" stroke-width="5" stroke-linecap="round"/>`:''}</g>`;
+    s+=`<path d="M62 214 C54 180 62 140 84 124 L116 124 C138 140 146 180 138 214 Z" fill="${c}" ${sw}/>`;
+    s+=`<ellipse cx="68" cy="198" rx="19" ry="18" fill="${c}" ${sw}/><ellipse cx="132" cy="198" rx="19" ry="18" fill="${c}" ${sw}/>`;
+    if(P==='calico')s+=`<ellipse cx="66" cy="194" rx="14" ry="12" fill="${OR}"/><ellipse cx="134" cy="198" rx="13" ry="11" fill="${BK}"/><ellipse cx="76" cy="150" rx="9" ry="12" fill="${BK}"/><ellipse cx="126" cy="146" rx="9" ry="10" fill="${OR}"/>`;
+    if(stripes)s+=`<path d="M58 188 Q66 184 72 190 M58 200 Q66 196 72 202 M142 188 Q134 184 128 190 M142 200 Q134 196 128 202 M70 150 Q78 148 82 154 M130 150 Q122 148 118 154" stroke="${d}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+    s+=`<path d="M86 128 Q100 122 114 128 Q120 152 112 178 Q100 188 88 178 Q80 152 86 128 Z" fill="${chest}"/>`;
+    s+=`<rect x="82" y="170" width="17" height="42" rx="8.5" fill="${sia?PT:c}" ${sw}/><rect x="101" y="170" width="17" height="42" rx="8.5" fill="${sia?PT:c}" ${sw}/>`;
+    s+=`<ellipse cx="90" cy="212" rx="11.5" ry="7.5" fill="${sia?mix(PT,'#ffffff',.2):lite}" ${sw}/><ellipse cx="110" cy="212" rx="11.5" ry="7.5" fill="${sia?mix(PT,'#ffffff',.2):lite}" ${sw}/><path d="M87 208 L87 214 M93 208 L93 214 M107 208 L107 214 M113 208 L113 214" stroke="${ol}" stroke-width="1.8" stroke-linecap="round"/>`;
+    s+=neck(68,132,122,140,137,true);
+    s+=`<path d="M56 80 Q50 34 62 22 Q82 36 93 54 Z" fill="${P==='calico'?OR:sia?PT:c}" ${sw}/><path d="M63 69 Q59 42 66 33 Q78 43 85 56 Z" fill="#f2b3b1"/><path d="M144 80 Q150 34 138 22 Q118 36 107 54 Z" fill="${P==='calico'?BK:sia?PT:c}" ${sw}/><path d="M137 69 Q141 42 134 33 Q122 43 115 56 Z" fill="#f2b3b1"/>`;
+    s+=`<path d="M100 50 C134 50 150 70 150 92 C150 100 156 104 152 110 C150 116 146 116 146 120 C140 130 122 134 100 134 C78 134 60 130 54 120 C54 116 50 116 48 110 C44 104 50 100 50 92 C50 70 66 50 100 50 Z" fill="${c}" ${sw}/>`;
+    if(P==='calico')s+=`<path d="M56 74 C60 56 76 50 92 54 C94 66 86 80 72 82 C64 84 58 82 56 74 Z" fill="${OR}"/><path d="M144 72 C140 58 128 52 114 54 C114 64 122 74 134 76 C140 77 143 76 144 72 Z" fill="${BK}"/>`;
+    if(P==='tuxedo')s+=`<path d="M100 72 Q93 88 90 100 L110 100 Q107 88 100 72 Z" fill="#fbf6ef"/>`;
+    if(sia)s+=`<path d="M70 96 C70 80 84 76 100 76 C116 76 130 80 130 96 C130 116 118 126 100 126 C82 126 70 116 70 96 Z" fill="${PT}" opacity=".88"/>`;
+    if(stripes)s+=`<path d="M90 56 L94 70 M100 53 L100 70 M110 56 L106 70 M51 98 L63 100 M51 108 L62 107 M149 98 L137 100 M149 108 L138 107" stroke="${d}" stroke-width="4.5" stroke-linecap="round"/>`;
+    s+=`<ellipse cx="92" cy="108" rx="10" ry="8" fill="${sia?mix(PT,'#ffffff',.25):lite}"/><ellipse cx="108" cy="108" rx="10" ry="8" fill="${sia?mix(PT,'#ffffff',.25):lite}"/>`;
+    s+=blush;
+    s+=`<g class="${anim?'blinker':''}">${iris(80,88,10,11,eL,[5,8])}${iris(120,88,10,11,eR,[5,8])}</g>`;
+    s+=`<path d="M95.5 101 Q100 98.5 104.5 101 Q103 105.5 100 106.5 Q97 105.5 95.5 101 Z" fill="#e88a93" stroke="${ink}" stroke-width="1.2"/>`;
+    s+=`<path d="M100 106.5 L100 109 M100 109 Q96 114 91 111 M100 109 Q104 114 109 111" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    s+=`<path d="M84 106 L54 100 M84 111 L56 114 M116 106 L146 100 M116 111 L144 114" stroke="${dark||sia?'#cfc6bb':'#5b4a3c'}" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>`;
+  }
+  const O=o.occ||'everyday',hy=o.pet==='dog'?48:54,ho='#3b2a1e',hw=`stroke="${ho}" stroke-width="2.5" stroke-linejoin="round"`;
+  if(O==='fathers'){const ty=o.pet==='dog'?142:136;s+=`<path d="M94 ${ty} L106 ${ty} L104 ${ty+8} L96 ${ty+8} Z" fill="#2f5f9e" ${hw}/><path d="M96 ${ty+8} L104 ${ty+8} L110 ${ty+36} L100 ${ty+46} L90 ${ty+36} Z" fill="#3f7fd1" ${hw}/><path d="M95 ${ty+18} L106 ${ty+14} M93 ${ty+28} L108 ${ty+23} M92 ${ty+38} L107 ${ty+33}" stroke="#a9c9f0" stroke-width="2.5"/>`;}
+  if(O==='birthday'||O==='newyear'){const g=O==='newyear',f=g?'#e9c46a':'#5b8fc9';
+    s+=`<g transform="rotate(-14 100 ${hy})"><path d="M80 ${hy+2} L100 ${hy-46} L120 ${hy+2} Z" fill="${f}" ${hw}/>${g?`<path d="M96 ${hy-22} l2 4 4 1 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 -1 Z" fill="#fff"/><path d="M106 ${hy-6} l1.5 3 3 .5 -2 2 .5 3 -3 -1.5 -3 1.5 .5 -3 -2 -2 3 -.5 Z" fill="#fff"/><path d="M88 ${hy-4} l1.5 3 3 .5 -2 2 .5 3 -3 -1.5 -3 1.5 .5 -3 -2 -2 3 -.5 Z" fill="#fff"/>`:`<circle cx="98" cy="${hy-20}" r="3.5" fill="#f2c94c"/><circle cx="92" cy="${hy-6}" r="3.5" fill="#e57aa6"/><circle cx="108" cy="${hy-8}" r="3.5" fill="#fff"/><circle cx="101" cy="${hy-34}" r="2.8" fill="#fff"/>`}<circle cx="100" cy="${hy-48}" r="7" fill="${g?'#fff':'#f2c94c'}" ${hw}/></g>`;}
+  if(O==='christmas')s+=`<path d="M72 ${hy+2} C76 ${hy-32} 108 ${hy-50} 144 ${hy-26} L128 ${hy+2} Z" fill="#d94040" ${hw}/><rect x="68" y="${hy-6}" width="66" height="15" rx="7.5" fill="#fbf6ef" ${hw}/><circle cx="145" cy="${hy-25}" r="8.5" fill="#fbf6ef" ${hw}/>`;
+  if(O==='valentine'||O==='anniversary'){const bx=126,by=hy+6;s+=`<g transform="rotate(18 ${bx} ${by})"><path d="M${bx} ${by} C${bx-16} ${by-14} ${bx-20} ${by+8} ${bx} ${by}" fill="#e0476a" ${hw}/><path d="M${bx} ${by} C${bx+16} ${by-14} ${bx+20} ${by+8} ${bx} ${by}" fill="#e0476a" ${hw}/><circle cx="${bx}" cy="${by}" r="4.5" fill="#c23055" ${hw}/></g>`;
+    if(O==='valentine')s+=`<path d="M70 ${hy+14} c-4 -6 -12 -2 -8 4 l8 8 8 -8 c4 -6 -4 -10 -8 -4 Z" fill="#e0476a" stroke="${ho}" stroke-width="1.8"/>`;}
+  if(O==='mothers'){for(let i=-2;i<=2;i++){const x=100+i*15,y=hy+4+Math.abs(i)*5,pc=i%2?'#f6c1d3':'#fff';
+    s+=`<g>${[0,72,144,216,288].map(a=>`<circle cx="${(x+5*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(y+5*Math.sin(a*Math.PI/180)).toFixed(1)}" r="4" fill="${pc}" stroke="${ho}" stroke-width="1.2"/>`).join('')}<circle cx="${x}" cy="${y}" r="3" fill="#f2c94c"/></g>`;}}
+  return `<svg viewBox="0 0 200 226" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+}
+function pills(el,items,cur,onPick,sw){
+  el.innerHTML=items.map(([k,v])=>`<button type="button" class="pill" data-k="${k}" aria-pressed="${k===cur}">${sw?`<span class="sw" style="background:${v.sw}"></span>`:''}${v.n}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;onPick(b.dataset.k);};
+}
+function renderControls(){
+  pills($('occs'),Object.entries(OCCS).map(([k,n])=>[k,{n}]),S.occ,k=>{S.occ=k;S.idea=0;if(k==='mothers')$('fTo').value='Dear Mom,';if(k==='fathers')$('fTo').value='Dear Dad,';fillIdea();renderControls();});
+  pills($('pets'),[['dog',{n:'Dog'}],['cat',{n:'Cat'}]],S.pet,k=>{S.pet=k;S.idea=0;S.pattern='solid';S.floppy=k==='dog';S.eye=k==='dog'?'brown':'green';fillIdea();renderControls();});
+  pills($('coats'),Object.entries(COATS).map(([k,v])=>[k,{n:v.n,sw:v.c}]),S.coat,k=>{S.coat=k;renderControls();},true);
+  const PATS=S.pet==='dog'?[['solid',{n:'Solid'}],['spots',{n:'Spots'}],['eyepatch',{n:'Eye patch'}],['husky',{n:'Husky mask'}]]:[['solid',{n:'Solid'}],['tabby',{n:'Tabby'}],['tuxedo',{n:'Tuxedo'}],['calico',{n:'Calico'}],['siamese',{n:'Siamese'}]];
+  pills($('pats'),PATS,S.pattern,k=>{S.pattern=k;if(k==='calico')S.coat='white';if(k==='tuxedo'&&S.coat==='white')S.coat='black';
+    if(k==='husky'){S.floppy=false;S.eye='blue';if(['white','golden','cream'].includes(S.coat))S.coat='gray';}
+    if(k==='siamese'){S.coat='cream';S.eye='blue';}renderControls();});
+  pills($('eyes'),Object.entries(EYES).map(([k,v])=>[k,{n:v.n,sw:v.c2?`linear-gradient(90deg,${v.c} 50%,${v.c2} 50%)`:v.c}]),S.eye,k=>{S.eye=k;renderControls();},true);
+  pills($('accs'),Object.entries(ACCS),S.acc,k=>{S.acc=k;renderControls();});
+  pills($('accc'),Object.entries(ACOL).map(([k,v])=>[k,{n:v.n,sw:k==='env'?ENV[S.env].env2:v.c}]),S.accColor,k=>{S.accColor=k;renderControls();},true);
+  const marks=[['chest',{n:'White chest'}]];
+  if(S.pet==='dog')marks.push(['floppy',{n:'Floppy ears'}]);
+  $('marks').innerHTML=marks.map(([k,v])=>`<button type="button" class="pill" data-k="${k}" aria-pressed="${!!S[k]}">${v.n}</button>`).join('');
+  $('marks').onclick=e=>{const b=e.target.closest('button');if(!b)return;S[b.dataset.k]=!S[b.dataset.k];renderControls();};
+  pills($('envs'),Object.entries(ENV).map(([k,v])=>[k,{n:v.n,sw:v.env}]),S.env,k=>{S.env=k;applyEnv();renderControls();},true);
+  pills($('opens'),[['pet',{n:S.pet==='dog'?'Pet opens it (ball)':'Pet opens it (paw swat)'}],['paws',{n:'Paw prints'}],['treats',{n:S.pet==='dog'?'Treats (bones)':'Treats (fish)'}],['hearts',{n:'Hearts'}]],S.opening,k=>{S.opening=k;renderControls();});
+  $('mini').innerHTML=petSVG(S,true);
+}
+function applyEnv(){const v=ENV[S.env],r=document.documentElement.style;for(const p of['env','env2','env3','seal'])r.setProperty('--'+p,v[p]);}
+function fillIdea(){const i=IDEAS[S.occ][S.pet][S.idea%3];$('fMsg').value=i.m;$('fSign').value=i.s+' '+(S.pet==='dog'?'Biscuit':'Miso');updCount();}
+const updCount=()=>{$('count').textContent=$('fMsg').value.length+' / 400';};
+$('fMsg').addEventListener('input',updCount);
+$('idea').addEventListener('click',()=>{S.idea++;fillIdea();});
+
+const env=$('env'),letter=$('letter'),stage=$('stage'),again=$('again'),pet=$('pet');
+let timers=[],opened=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+function fitStage(){const need=letter.getBoundingClientRect().bottom-stage.getBoundingClientRect().top+12;if(need>stage.offsetHeight)stage.style.height=need+'px';}
+function reset(){timers.forEach(clearTimeout);timers=[];opened=false;stage.style.height='';letter.style.transform='';
+  env.classList.remove('open','out','front');again.classList.remove('show');pet.classList.remove('show');pet.innerHTML=petSVG(S,true);
+  $('vTo').textContent=$('fTo').value.trim();$('vMsg').textContent='';$('vSign').textContent=$('fSign').value.trim();$('vFrom').classList.remove('show');
+  stage.querySelectorAll('.print,.fx').forEach(p=>p.remove());env.classList.remove('knock');env.setAttribute('aria-label','Open the envelope');}
+function prints(){const W=stage.offsetWidth,H=stage.offsetHeight,n=9;
+  for(let i=0;i<n;i++)later(()=>{const p=document.createElementNS('http://www.w3.org/2000/svg','svg');p.setAttribute('viewBox','0 0 40 40');p.classList.add('print');
+    p.innerHTML='<use href="#paw"/>';const t=i/(n-1);const x=W*.04+t*W*.86+(i%2?14:-14),y=H*.82-t*H*.62;
+    p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--r',(35+(i%2?10:-10))+'deg');stage.appendChild(p);setTimeout(()=>p.remove(),2400);},i*170);}
+function typeOut(text,done){const el=$('vMsg');if(reduce){el.textContent=text;fitStage();done();return;}
+  let i=0;const step=()=>{i++;el.textContent=text.slice(0,i);el.insertAdjacentHTML('beforeend','<span class="caret"></span>');fitStage();
+    if(i<text.length)later(step,'.,!?'.includes(text[i-1])?220:36);else{el.textContent=text;fitStage();done();}};step();}
+const BONE='<svg viewBox="0 0 40 24"><g fill="#f4e1bb"><circle cx="7" cy="7" r="6"/><circle cx="7" cy="17" r="6"/><circle cx="33" cy="7" r="6"/><circle cx="33" cy="17" r="6"/><rect x="7" y="6" width="26" height="12" rx="4"/></g></svg>';
+const fish=c=>`<svg viewBox="0 0 46 24"><path d="M30 12 L44 2 L44 22 Z" fill="${c}"/><ellipse cx="18" cy="12" rx="16" ry="9" fill="${c}"/><circle cx="9" cy="10" r="2" fill="#2a1d14"/></svg>`;
+const HEART='<svg viewBox="0 0 40 36"><path d="M20 34 C6 24 0 16 0 10 A10 10 0 0 1 20 6 A10 10 0 0 1 40 10 C40 16 34 24 20 34Z" fill="var(--env3)"/><g transform="translate(11 7) scale(.45)" fill="#fff"><use href="#paw"/></g></svg>';
+const BALL='<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#d4e157" stroke="#8aa323" stroke-width="2"/><path d="M5 13 Q21 22 5 33 M39 13 Q23 22 39 33" stroke="#fff" stroke-width="3" fill="none"/></svg>';
+function fx(html,cls,css){const e=document.createElement('span');e.className='fx '+cls;e.innerHTML=html;Object.assign(e.style,css);stage.appendChild(e);return e;}
+function rain(n){if(reduce)return;const H=stage.offsetHeight+80;for(let i=0;i<n;i++)later(()=>{const sz=28+Math.random()*18;
+  const e=fx(S.pet==='dog'?BONE:fish(['#f08a4b','#7fb6e6','#f2c94c'][i%3]),'fall',{left:(Math.random()*92)+'%',width:sz+'px'});
+  e.style.setProperty('--d',(2.6+Math.random()*1.2)+'s');e.style.setProperty('--h',H+'px');e.style.setProperty('--spin',(Math.random()*540-270)+'deg');setTimeout(()=>e.remove(),4200);},i*95);}
+const CONF=['#e0476a','#f2c94c','#5b8fc9','#7fb36a','#e58c3d','#8a63c9'],GOLD=['#e9c46a','#f4e3b5','#c9a042','#fff3cf'];
+function bits(n,kind){if(reduce)return;const H=stage.offsetHeight+80;for(let i=0;i<n;i++)later(()=>{let html,sz,d;
+  if(kind==='snow'){sz=6+Math.random()*9;html=`<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.4" fill="#fff" stroke="#a9bccf" stroke-width="1.2"/></svg>`;d=4+Math.random()*2.5;}
+  else if(kind==='petals'){sz=12+Math.random()*10;html=`<svg viewBox="0 0 12 18"><ellipse cx="6" cy="9" rx="5" ry="8.5" fill="${['#f6c1d3','#f9d7e3','#fff'][i%3]}" stroke="#e8a3ba" stroke-width=".8"/></svg>`;d=3.4+Math.random()*1.6;}
+  else{const pal=kind==='gold'?GOLD:CONF;sz=8+Math.random()*8;html=`<svg viewBox="0 0 10 6"><rect width="10" height="6" rx="1" fill="${pal[i%pal.length]}"/></svg>`;d=2.4+Math.random()*1.4;}
+  const e=fx(html,'fall',{left:(Math.random()*96)+'%',width:sz+'px'});e.style.setProperty('--d',d+'s');e.style.setProperty('--h',H+'px');e.style.setProperty('--spin',(Math.random()*720-360)+'deg');setTimeout(()=>e.remove(),d*1000+300);},i*(kind==='snow'?110:70));}
+function occFx(big){const O=S.occ,n=big?34:22;
+  if(O==='birthday'||O==='fathers')bits(n,'confetti');else if(O==='newyear')bits(n,'gold');else if(O==='christmas')bits(n,'snow');else if(O==='mothers')bits(n,'petals');else if(O==='valentine'||O==='anniversary')hearts(big?12:8);}
+function hearts(n){if(reduce)return;for(let i=0;i<n;i++)later(()=>{const sz=30+Math.random()*22;
+  const e=fx(HEART,'floatup',{left:(8+Math.random()*84)+'%',bottom:'35%',width:sz+'px'});setTimeout(()=>e.remove(),3800);},i*240);}
+function petOpen(){
+  const er=env.getBoundingClientRect(),sr=stage.getBoundingClientRect(),W=stage.offsetWidth;
+  const sx=er.left-sr.left+er.width/2,sy=er.top-sr.top+er.height*.62;
+  if(S.pet==='dog'){
+    const b=fx(BALL,'',{left:'0px',top:'0px',width:'60px'});
+    b.animate([{transform:`translate(-60px,${sy-200}px) rotate(0)`},{transform:`translate(${sx*.45-22}px,${sy+40}px) rotate(200deg)`,offset:.55},{transform:`translate(${sx-48}px,${sy-30}px) rotate(380deg)`}],{duration:950,easing:'ease-in',fill:'forwards'});
+    later(()=>{env.style.setProperty('--kx','220%');env.style.setProperty('--kr','260deg');env.classList.add('knock');
+      b.animate([{transform:`translate(${sx-48}px,${sy-30}px)`},{transform:`translate(${sx*.6}px,${sy-120}px) rotate(520deg)`,offset:.4},{transform:`translate(${W+80}px,${sy+60}px) rotate(900deg)`}],{duration:1000,easing:'ease-out',fill:'forwards'});
+      setTimeout(()=>b.remove(),1100);},950);
+    return 1250;}
+  const k=COATS[S.coat],c=S.pattern==='siamese'?'#4a3326':k.c;
+  const arm=fx(`<svg viewBox="0 0 230 60"><rect x="26" y="12" width="220" height="36" rx="18" fill="${c}" stroke="${k.o}" stroke-width="3"/><path d="M40 16 Q46 30 40 44" stroke="${k.o}" stroke-width="2" fill="none" opacity=".5"/><circle cx="29" cy="30" r="27" fill="${c}" stroke="${k.o}" stroke-width="3"/><path d="M12 22 L16 26 M14 34 L18 34 M12 44 L16 40" stroke="${k.o}" stroke-width="2" stroke-linecap="round"/><ellipse cx="26" cy="36" rx="10" ry="8" fill="#f2b3b1"/><circle cx="12" cy="22" r="4.2" fill="#f2b3b1"/><circle cx="21" cy="14" r="4.2" fill="#f2b3b1"/><circle cx="33" cy="14" r="4.2" fill="#f2b3b1"/><circle cx="42" cy="21" r="4.2" fill="#f2b3b1"/></svg>`,'',{left:W+'px',top:(sy-47)+'px',width:'300px'});
+  const reach=-(W-sx-38);
+  arm.style.transformOrigin='100% 50%';
+  const T=(x,r)=>({transform:`translateX(${x}px) rotate(${r}deg)`,easing:'ease-in-out'});
+  arm.animate([Object.assign(T(0,0),{offset:0}),Object.assign(T(reach+75,-6),{offset:.22}),Object.assign(T(reach+58,5),{offset:.3}),Object.assign(T(reach+74,-6),{offset:.38}),
+    Object.assign(T(reach+60,4),{offset:.46}),Object.assign(T(reach+96,-11),{offset:.56}),Object.assign(T(reach-10,7),{offset:.62}),Object.assign(T(reach+34,-5),{offset:.7}),
+    Object.assign(T(reach+4,5),{offset:.77}),Object.assign(T(reach+44,-3),{offset:.86}),Object.assign(T(60,0),{offset:1})],{duration:2200,fill:'forwards'});
+  later(()=>{env.style.setProperty('--kx','-320%');env.style.setProperty('--kr','-240deg');env.classList.add('knock');},1360);
+  setTimeout(()=>arm.remove(),2300);
+  return 1700;}
+function open(){if(opened)return;opened=true;env.setAttribute('aria-label','Envelope opened');
+  const O=S.opening;let t=400;
+  if(reduce)t=0;else if(O==='paws'){prints();t=900;}else if(O==='pet')t=petOpen();else if(O==='treats')rain(26);else if(O==='hearts')hearts(14);
+  later(()=>{env.classList.add('open');occFx(false);},t);later(()=>env.classList.add('out'),reduce?0:t+750);
+  later(()=>{env.classList.add('front');const up=env.offsetTop+letter.offsetTop-10;letter.style.transform=`translateY(${-up}px)`;},reduce?0:t+1700);
+  later(()=>{typeOut($('fMsg').value.trim(),()=>{$('vFrom').classList.add('show');fitStage();later(()=>pet.classList.add('show'),500);
+    if(O==='hearts')hearts(12);if(O==='treats')rain(16);occFx(true);later(()=>again.classList.add('show'),1400);});},reduce?0:t+1900);}
+env.addEventListener('click',open);
+env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+again.addEventListener('click',()=>{reset();later(open,350);});
+function decode(h){try{const b=h.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b+'==='.slice((b.length+3)%4));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));const o=JSON.parse(new TextDecoder().decode(bytes));return o&&typeof o.m==='string'?o:null}catch(e){return null}}
+const TITLES={everyday:'A letter from your furry friend',birthday:'Happy birthday!',anniversary:'Happy anniversary!',valentine:"Happy Valentine's Day!",christmas:'Merry Christmas!',newyear:'Happy New Year!',mothers:"Happy Mother's Day!",fathers:"Happy Father's Day!"};
+const SAMPLE={p:'dog',co:'golden',pa:'solid',e:'brown',w:1,fl:1,a:'collar',ac:'env',v:'biscuit',op:'pet',oc:'everyday',t:'Dear Mom,',m:"I'm sorry about the couch. I'd do it again.\nYou are my favorite human in the whole world. Please come home soon.",f:'Love and wet nose kisses, Biscuit'};
+const D=decode(location.hash.slice(1))||SAMPLE,pick=(x,list,d)=>list.includes(x)?x:d,clip=(x,n)=>String(x||'').slice(0,n);
+S.pet=pick(D.p,['dog','cat'],'dog');S.coat=pick(D.co,Object.keys(COATS),'golden');
+S.pattern=pick(D.pa,S.pet==='dog'?['solid','spots','eyepatch','husky']:['solid','tabby','tuxedo','calico','siamese'],'solid');
+S.eye=pick(D.e,Object.keys(EYES),'brown');S.chest=!!D.w;S.floppy=S.pet==='dog'&&!!D.fl;S.acc=pick(D.a,Object.keys(ACCS),'collar');S.accColor=pick(D.ac,Object.keys(ACOL),'env');
+S.env=pick(D.v,Object.keys(ENV),'biscuit');S.opening=pick(D.op,['pet','paws','treats','hearts'],'pet');S.occ=pick(D.oc,Object.keys(OCCS),'everyday');
+$('fTo').value=clip(D.t,60);$('fMsg').value=clip(D.m,500);$('fSign').value=clip(D.f,60);
+$('hTitle').textContent=TITLES[S.occ];document.title=TITLES[S.occ];
+applyEnv();renderControls();reset();
+}
+</script>
+</body>
+</html>
