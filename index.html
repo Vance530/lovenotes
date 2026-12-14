@@ -71,6 +71,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 .ny{--bg:#1c2340;color-scheme:dark}.bday .lw{display:none}.ny .again{color:#e9c46a}.ny .top .since{color:#e9c46a}
 .bday .seal .hrt{display:none}.seal .star{display:none}.bday .seal .star{display:block}
 @keyframes float{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-420px) scale(1.2) rotate(20deg);opacity:0}}
+.seal .mono{display:none;font:italic 700 24px Lora,Georgia,serif}.mono-on .seal .hrt,.mono-on .seal .star{display:none!important}.mono-on .seal .mono{display:block}
+.ps{font:italic 500 18px/1.4 Lora,Georgia,serif;position:relative;margin-top:10px;opacity:0;transition:opacity .8s .4s}.ps.show{opacity:1}.ps:empty{display:none}
+.heart.petal{top:-24px;bottom:auto;animation-name:petalfall;animation-timing-function:ease-in}
+@keyframes petalfall{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.95}50%{transform:translate(30px,280px) rotate(160deg)}100%{transform:translate(-10px,560px) rotate(320deg);opacity:0}}
+.heart.snow{top:-16px;bottom:auto;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #b9c8da;animation-name:snowfall;animation-timing-function:linear}
+@keyframes snowfall{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(24px,560px);opacity:.2}}
+.heart.spark{color:#d4a72c;text-shadow:0 0 8px rgba(233,196,106,.8)}
 .again{display:block;margin:4px auto 0;font:800 15px Nunito,sans-serif;color:var(--env);background:none;border:0;padding:12px 18px;min-height:44px;cursor:pointer;visibility:hidden}
 .again.show{visibility:visible}
 .again:focus-visible,.env:focus-visible{outline:3px solid var(--env3);outline-offset:4px;border-radius:14px}
@@ -83,6 +90,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
         <p class="to" id="vTo"></p>
         <div class="msg" id="vMsg"></div>
         <p class="from" id="vFrom"></p>
+        <p class="ps" id="vPs"></p>
       </div>
       <div class="pocket"><svg viewBox="0 0 145 100" preserveAspectRatio="none">
         <path d="M0 8 L68 60 Q72.5 63 77 60 L145 8 L145 92 Q145 100 137 100 L8 100 Q0 100 0 92 Z" fill="var(--env)"/>
@@ -95,6 +103,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
         <circle cx="38" cy="38" r="34" fill="var(--seal)"/>
         <circle cx="38" cy="38" r="27" fill="none" stroke="#c45a74" stroke-width="2" stroke-dasharray="3 4"/>
         <path class="hrt" d="M38 52 C22 42 24 28 32 27 C35 27 37 29 38 31 C39 29 41 27 44 27 C52 28 54 42 38 52 Z" fill="#e88aa0"/>
+        <text class="mono" id="sealTxt" x="38" y="39" text-anchor="middle" dominant-baseline="central" fill="#f3d6dd"></text>
         <path class="star" d="M38 22 L42.7 32.6 L54.2 33.8 L45.6 41.5 L48 52.8 L38 47 L28 52.8 L30.4 41.5 L21.8 33.8 L33.3 32.6 Z" fill="#fff3d6"/>
       </svg></div>
     </div>
@@ -146,6 +155,9 @@ if(data.y){const sub=document.createElement('p');sub.className='since';sub.textC
 if(data.t){let nm=clip(data.t,60).replace(/^(my |dear |dearest |to )+/i,'').replace(/[,!.]+$/,'').trim();if(!nm||/^(love|my love|darling|sweetheart|sweetie|babe|baby|honey|hun|dear|beloved|valentine|husband|wife|boyfriend|girlfriend|handsome|beautiful|gorgeous)$/i.test(nm))nm='you';const G=ny?'Happy New Year':'Happy birthday';document.getElementById('hTitle').textContent=bday?(nm==='you'?G+'!':G+', '+nm+'!'):'A letter for '+nm;}
 if(bday&&!data.t)document.getElementById('hTitle').textContent=(ny?'Happy New Year':'Happy birthday')+'!';
 if(bday){document.title=document.getElementById('hTitle').textContent;}
+const FX=['hearts','confetti','petals','sparkles','snow'].includes(data.x)?data.x:(bday?'confetti':'hearts');
+const MONO=clip(data.s,6).trim();if(MONO){document.documentElement.classList.add('mono-on');const st=document.getElementById('sealTxt');st.textContent=MONO;st.setAttribute('font-size',MONO.length<=1?34:MONO.length<=3?24:17);}
+const PS=clip(data.ps,140).trim();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 ''||Object.entries(T).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===theme}"><span class="sw" style="background:${v.env}"></span>${v.n}</button>`).join('');
@@ -157,12 +169,18 @@ function applyTheme(){const v=T[theme];const r=document.documentElement.style;r.
 function fitStage(){const need=letter.getBoundingClientRect().bottom-stage.getBoundingClientRect().top+12;if(need>stage.offsetHeight)stage.style.height=need+'px';}
 function reset(){timers.forEach(clearTimeout);timers=[];opened=false;stage.style.height='';letter.style.transform='';
   env.classList.remove('open','out','front');again.classList.remove('show');
-  $('vTo').textContent=$('fTo').value.trim();$('vMsg').textContent='';$('vFrom').textContent=$('fFrom').value.trim();$('vFrom').classList.remove('show');
+  $('vTo').textContent=$('fTo').value.trim();$('vMsg').textContent='';$('vFrom').textContent=$('fFrom').value.trim();$('vFrom').classList.remove('show');$('vPs').textContent=PS?'P.S. '+PS:'';$('vPs').classList.remove('show');
   stage.querySelectorAll('.heart').forEach(h=>h.remove());env.setAttribute('aria-label','Open the envelope');}
 const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
 
 const CONF=['#ec7a5c','#5b9bd5','#e9b53f','#8a6cc4','#5fb38a','#e8899b'],CONFN=['#e9c46a','#d4af37','#f5f1e6','#c0c6d4','#e9c46a','#b8902e'];
-function hearts(n){if(document.documentElement.classList.contains('bday')){n=Math.round(n*2.2);for(let i=0;i<n;i++)later(()=>{const h=document.createElement('span');h.className='heart conf';h.style.background=(document.documentElement.classList.contains('ny')?CONFN:CONF)[i%6];h.style.left=(2+Math.random()*96)+'%';h.style.width=(7+Math.random()*6)+'px';h.style.height=(10+Math.random()*8)+'px';h.style.borderRadius=Math.random()<.35?'50%':'2px';h.style.animationDuration=(2.8+Math.random()*1.6)+'s';stage.appendChild(h);setTimeout(()=>h.remove(),5200);},i*90);return;}
+function hearts(n){if(FX==='petals'||FX==='snow'){n=Math.round(n*(FX==='snow'?2.6:1.8));for(let i=0;i<n;i++)later(()=>{const h=document.createElement('span');h.className='heart '+(FX==='snow'?'snow':'petal');h.style.left=(2+Math.random()*96)+'%';
+    if(FX==='snow'){const z=5+Math.random()*9;h.style.width=h.style.height=z+'px';h.style.animationDuration=(3.6+Math.random()*2)+'s';}
+    else{const z=12+Math.random()*12;h.style.width=z+'px';h.style.height=(z*1.35)+'px';h.style.borderRadius='80% 0 80% 0';h.style.background=['#f4a6b7','#ee8aa1','#f9c6d1','#e66f8c'][i%4];h.style.animationDuration=(3.4+Math.random()*1.8)+'s';}
+    stage.appendChild(h);setTimeout(()=>h.remove(),6200);},i*(FX==='snow'?70:120));return;}
+if(FX==='sparkles'){n=Math.round(n*1.4);for(let i=0;i<n;i++)later(()=>{const h=document.createElement('span');h.className='heart spark';h.textContent=Math.random()<.5?'\u2726':'\u2727';
+    h.style.left=(6+Math.random()*88)+'%';h.style.fontSize=(14+Math.random()*22)+'px';stage.appendChild(h);setTimeout(()=>h.remove(),3800);},i*180);return;}
+if(FX==='confetti'){n=Math.round(n*2.2);for(let i=0;i<n;i++)later(()=>{const h=document.createElement('span');h.className='heart conf';h.style.background=(document.documentElement.classList.contains('ny')?CONFN:CONF)[i%6];h.style.left=(2+Math.random()*96)+'%';h.style.width=(7+Math.random()*6)+'px';h.style.height=(10+Math.random()*8)+'px';h.style.borderRadius=Math.random()<.35?'50%':'2px';h.style.animationDuration=(2.8+Math.random()*1.6)+'s';stage.appendChild(h);setTimeout(()=>h.remove(),5200);},i*90);return;}
 for(let i=0;i<n;i++)later(()=>{const h=document.createElement('span');h.className='heart';h.textContent='♥';
   h.style.left=(8+Math.random()*84)+'%';h.style.fontSize=(14+Math.random()*22)+'px';stage.appendChild(h);setTimeout(()=>h.remove(),3800);},i*260);}
 
@@ -174,7 +192,7 @@ function typeOut(text,done){const el=$('vMsg');if(reduce){el.textContent=text;fi
 function open(){if(opened)return;opened=true;document.getElementById('hHint').textContent=document.documentElement.classList.contains('ny')?'\u2726':document.documentElement.classList.contains('bday')?'\u2605':'\u2665';env.setAttribute('aria-label','Envelope opened');
   env.classList.add('open');later(()=>env.classList.add('out'),reduce?0:750);
   later(()=>{env.classList.add('front');const up=env.offsetTop+letter.offsetTop-10;letter.style.transform=`translateY(${-up}px)`;},reduce?0:1700);
-  later(()=>{typeOut($('fMsg').value.trim(),()=>{$('vFrom').classList.add('show');fitStage();hearts(14);later(()=>again.classList.add('show'),900);});},reduce?0:1900);
+  later(()=>{typeOut($('fMsg').value.trim(),()=>{$('vFrom').classList.add('show');$('vPs').classList.add('show');fitStage();hearts(14);later(()=>again.classList.add('show'),900);});},reduce?0:1900);
   hearts(6);}
 env.addEventListener('click',open);
 env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
